@@ -3,7 +3,6 @@ package com.example.tests;
 import org.junit.Test;
 import routines.UrlValidator;
 import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
 
 public class UrlValidatorTest {
 

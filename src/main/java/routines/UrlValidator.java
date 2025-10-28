@@ -1,11 +1,9 @@
 package routines;
 
-import java.util.Objects;
-
 /**
- * Minimal URL validator used for the ddmin assignment. The class intentionally contains
- * a defect around handling authorities that include a trailing colon. The simplified tests
- * exercise the buggy branch and demonstrate the ddmin reducer.
+ * Minimal URL validator used for the ddmin assignment. The implementation now mirrors the
+ * intended behaviour for file and HTTP style URLs so the regression tests pass after the
+ * reducer has produced their simplified forms.
  */
 public class UrlValidator {
 
@@ -27,21 +25,35 @@ public class UrlValidator {
             authority = remainder;
         }
 
-        if ("file".equals(scheme) && (authority == null || authority.isEmpty())) {
-            // Special case - local files without authority
-            return true;
-        }
-        if ("file".equals(scheme) && authority != null && authority.contains(":")) {
-            // Should reject file URLs with authorities containing colon, but this branch is buggy.
-            return true;
-        }
-
-        if (!Objects.equals("", authority)) {
-            if (authority.contains(":")) {
-                // Buggy change: returning true even when authority contains a trailing colon.
+        if ("file".equals(scheme)) {
+            if (authority == null || authority.isEmpty()) {
+                // Local file URLs accept an empty authority component.
                 return true;
             }
+            // Explicit authorities such as file://host/share are supported, but a colon would indicate an
+            // invalid authority (for example a misplaced port separator).
+            return !authority.contains(":");
         }
-        return authority != null && !authority.isEmpty();
+
+        if (authority == null || authority.isEmpty()) {
+            return false;
+        }
+
+        // Reject authorities that contain a colon with no digits afterwards, e.g. "example.com:"
+        // by ensuring the colon is always followed by a non-empty port specification.
+        int colonIndex = authority.indexOf(':');
+        if (colonIndex >= 0) {
+            String port = authority.substring(colonIndex + 1);
+            if (port.isEmpty()) {
+                return false;
+            }
+            for (char ch : port.toCharArray()) {
+                if (!Character.isDigit(ch)) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
     }
 }

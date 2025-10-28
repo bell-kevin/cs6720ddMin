@@ -3,30 +3,34 @@
 This repository contains a self-contained Maven project that demonstrates how to
 minimise failing JUnit tests using the classic `ddmin` algorithm. It follows the
 CS 6720 assignment requirements and showcases the workflow on two independent
-bugs:
+regressions:
 
-* **Bug 1** – a defect in `routines.UrlValidator` that incorrectly accepts
-  authorities with trailing colons. The failing regression test is
-  `UrlValidatorTest#testValidator276`.
-* **Bug 2** – a bug in `com.example.calculator.Calculator` where subtraction
-  returns a value that is off by one. The failing regression test is
+* **Trailing colon handling** – the historical defect in `routines.UrlValidator`
+  that incorrectly accepted authorities ending in a colon. The regression test
+  `UrlValidatorTest#testValidator276` captures the simplified scenario produced by
+  the reducer.
+* **Calculator subtraction** – the earlier bug in
+  `com.example.calculator.Calculator` where subtraction returned a value that was
+  off by one. The reducer distilled the failure into
   `CalculatorTest#testSubtractionMaintainsIdentity`.
 
-Both tests start as intentionally noisy methods with many statements that are
-irrelevant for the failure. The reducer in `com.example.ddmin` trims them down to
-the smallest subset of statements that still reproduces the failures.
+Both tests started life as intentionally noisy methods with many statements that
+were irrelevant for triggering the defect. The reducer in `com.example.ddmin`
+trims them down to the smallest subset of statements that still reproduces the
+behaviour before the bugs were fixed. The minimal versions remain in the project
+as high-signal regression tests.
 
 ## Project layout
 
 ```
 src/main/java
-  ├── com/example/calculator/Calculator.java   # Buggy subtraction logic
+  ├── com/example/calculator/Calculator.java   # Calculator operations
   ├── com/example/ddmin                        # ddmin implementation
-  └── routines/UrlValidator.java               # Buggy URL validator
+  └── routines/UrlValidator.java               # URL validator regression fix
 
 src/test/java/com/example/tests
-  ├── CalculatorTest.java                      # Failing JUnit test for bug 2
-  └── UrlValidatorTest.java                    # Failing JUnit test for bug 1
+  ├── CalculatorTest.java                      # Reduced regression test for subtraction
+  └── UrlValidatorTest.java                    # Reduced regression test for URL handling
 
 samples/original-tests                         # Copies of the pre-reduction tests
 simplified-tests                               # Auto-generated reduced tests
@@ -35,7 +39,8 @@ simplified-tests                               # Auto-generated reduced tests
 The reducer only performs deletions, as required by the assignment, and relies on
 the `javaparser` library to work at the statement level. It invokes Maven to run a
 single test method after every candidate mutation and keeps the variant only if the
-failure is preserved.
+failure is preserved. Once the defect has been repaired, those reduced tests
+continue to execute as lean regression checks.
 
 ## Running ddmin
 
@@ -50,7 +55,9 @@ failure is preserved.
 2. Execute the reducer via the Maven Exec plugin. The command below minimises
    `testValidator276` and writes the reduced version to the `simplified-tests`
    directory (which is also where the repository stores the already minimised
-   result):
+   result). If you want to observe the algorithm on a failing test, temporarily
+   reintroduce the historical defect (for example by changing the return value in
+   `UrlValidator` as discussed in the assignment prompt):
 
    ```bash
    mvn -q exec:java \
@@ -59,7 +66,9 @@ failure is preserved.
                   -- mvn -Dtest=UrlValidatorTest#testValidator276 test"
    ```
 
-3. Repeat the same flow for the calculator regression test:
+3. Repeat the same flow for the calculator regression test (again, reintroducing
+   the old subtraction bug if you would like to see the reducer working against a
+   failure):
 
    ```bash
    cp samples/original-tests/CalculatorTest_original.java \
@@ -76,13 +85,15 @@ objective of the algorithm. The final minimised versions are copied to the
 `simplified-tests` directory and left in-place under `src/test/java` so the repository
 shows the final reduced test cases.
 
-## Why the tests fail
+## What the tests cover
 
-* `UrlValidator` incorrectly returns `true` whenever the authority component contains a
-  colon. The reduced test demonstrates that the string
-  `"http://example.com:/docs/resource"` is accepted, violating the expected behaviour.
-* `Calculator#subtract` increments the difference by one. The reduced test shows that
-  `subtract(20, 10)` returns `11` instead of `10`.
+* `UrlValidator` now correctly rejects authorities that contain an empty port
+  segment. The reduced test demonstrates the regression case that originally
+  exposed the bug by asserting that `"http://example.com:/docs/resource"` is
+  invalid.
+* `Calculator#subtract` returns the mathematically correct result. The reduced
+  test ensures that `subtract(20, 10)` produces `10`.
 
-The reducer therefore has two distinct failing examples to work with, fulfilling the
-assignment requirement.
+The reducer therefore still has two independent scenarios to minimise, and the
+project keeps their reduced forms under version control as documentation of the
+debugging process.
