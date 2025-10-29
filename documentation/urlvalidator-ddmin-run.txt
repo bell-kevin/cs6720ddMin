@@ -1,0 +1,47 @@
+Url validator ddmin run (excerpt)
+=================================
+
+Command:
+    mvn exec:java \
+      -Dexec.args="src/test/java/com/example/tests/UrlValidatorTest.java \
+                   com.example.tests.UrlValidatorTest testValidator276 \
+                   -- mvn -Dtest=UrlValidatorTest#testValidator276 test"
+
+Key log lines (trimmed to the portions that show the reducer making progress):
+
+Executing command: mvn -Dtest=UrlValidatorTest#testValidator276 test
+Command finished with exit code 1
+Candidate size 6 keeps failure: false
+Test output was:
+[ERROR] /workspace/cs6720ddMin/src/test/java/com/example/tests/UrlValidatorTest.java:[13,30] cannot find symbol
+  symbol:   variable validator
+  location: class com.example.tests.UrlValidatorTest
+...
+Reduction successful, statements left: 12
+Executing command: mvn -Dtest=UrlValidatorTest#testValidator276 test
+...
+Command finished with exit code 1
+Candidate size 9 keeps failure: false
+Test output was:
+[ERROR] /workspace/cs6720ddMin/src/test/java/com/example/tests/UrlValidatorTest.java:[16,48] cannot find symbol
+  symbol:   variable trailingColonUrl
+  location: class com.example.tests.UrlValidatorTest
+...
+Reduction successful, statements left: 10
+Executing command: mvn -Dtest=UrlValidatorTest#testValidator276 test
+...
+Command finished with exit code 1
+Candidate size 8 keeps failure: false
+Test output was:
+[ERROR] /workspace/cs6720ddMin/src/test/java/com/example/tests/UrlValidatorTest.java:[13,29] cannot find symbol
+  symbol:   variable validator
+  location: class com.example.tests.UrlValidatorTest
+...
+Reduction successful, statements left: 8
+Executing command: mvn -Dtest=UrlValidatorTest#testValidator276 test
+...
+Command finished with exit code 1
+Candidate size 7 keeps failure: true
+Reduction successful, statements left: 7
+
+(Transcript abbreviated after the first few successful reductions. The run continues until it reaches the three-statement failure now checked into src/test/java/com/example/tests/UrlValidatorTest.java.)

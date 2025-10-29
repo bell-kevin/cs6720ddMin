@@ -85,6 +85,11 @@ objective of the algorithm. The final minimised versions are copied to the
 `simplified-tests` directory and left in-place under `src/test/java` so the repository
 shows the final reduced test cases.
 
+For a peek at a real reduction session, see
+`documentation/urlvalidator-ddmin-run.txt`, which captures the early iterations of
+`ddmin` removing statements from the verbose `testValidator276` until the test body has
+been whittled down to the three statements stored in version control.
+
 ## What the tests cover
 
 * `UrlValidator` now correctly rejects authorities that contain an empty port
